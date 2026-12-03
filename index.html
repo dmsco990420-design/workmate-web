@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'">
+<title>업무메이트</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="업무메이트">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="web/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="edgeTab" title="꺼내기"><span class="et-dot"></span><span id="etTime"></span></button>
+<div id="app">
+  <header id="bar">
+    <div class="ctrl">
+      <button id="btnHome" title="메인 화면">홈</button>
+      <button id="btnColors" title="글꼴·색상">꾸미기</button>
+      <button id="btnSettings" title="설정">설정</button>
+      <button id="btnHelp" title="사용법">사용법</button>
+      <button id="btnDark" title="다크 모드">다크</button>
+      <button id="btnFold" title="작게 접기">접기</button>
+      <button id="btnPin" title="항상 위에 표시" class="on">고정</button>
+      <button id="btnClose" title="화면 끝에 넣기">✕</button>
+    </div>
+  </header>
+
+  <section id="card">
+    <div id="cardGoal" hidden title="목표 탭 열기"><div class="cap" id="cgName"></div><div class="cgBar"><i id="cgFill"></i></div><div class="cap" id="cgInfo"></div></div>
+    <div class="cap" id="phase">퇴근까지</div>
+    <div class="big" id="remain"></div>
+    <div id="track">
+      <div id="bubble" hidden></div>
+      <div id="walker"></div>
+      <div class="line"><i id="trackFill"></i></div>
+      <div class="times">
+        <label title="눌러서 출근 시간 변경"><span class="cap">출근</span><input id="tStart" type="text" inputmode="numeric" maxlength="5" spellcheck="false"></label>
+        <label title="눌러서 퇴근 시간 변경"><input id="tEnd" type="text" inputmode="numeric" maxlength="5" spellcheck="false"><span class="cap">퇴근</span></label>
+      </div>
+    </div>
+    <div class="earn">
+      <div>
+        <div class="cap" id="earnCap"></div>
+        <div class="money" id="earned"></div>
+      </div>
+      <div class="earnR"><button id="otBtn" hidden></button><div class="gauge"><i id="gaugeFill"></i><span id="gaugePct"></span></div></div>
+    </div>
+  </section>
+
+  <div id="body">
+    <nav id="tabs">
+      <button data-tab="calendar" class="active">캘린더</button>
+      <button data-tab="memo">메모</button>
+      <button data-tab="todo">할 일</button>
+      <button data-tab="goal">목표</button>
+    </nav>
+
+    <div class="panel" id="p-calendar">
+      <div class="calhead"><button id="prevM">‹</button><span id="calTitle"></span><span class="cap" id="leaveLeft"></span><button id="nextM">›</button></div>
+      <div id="calGrid"></div>
+      <div class="notehead"><span class="cap" id="noteDate"></span>
+        <span class="leaveBtns"><button data-leave="full">연차</button><button data-leave="am">오전 반차</button><button data-leave="pm">오후 반차</button></span></div>
+      <textarea id="dayNote" placeholder="10:00 회의 처럼 시간을 앞에 쓰면 미리 알려드려요"></textarea>
+    </div>
+
+    <div class="panel" id="p-memo" hidden>
+      <textarea id="memo" placeholder="메모 (자동 저장)"></textarea>
+    </div>
+
+    <div class="panel" id="p-todo" hidden>
+      <form id="todoForm"><input id="todoInput" placeholder="할 일을 입력하고 Enter" autocomplete="off"></form>
+      <ul id="todoList"></ul>
+      <div class="cap" id="todoCount"></div>
+    </div>
+
+    <div class="panel" id="p-goal" hidden>
+      <div id="goalToday" class="cap"></div>
+      <form id="goalForm">
+        <input id="goalName" placeholder="갖고 싶은 것" autocomplete="off">
+        <input id="goalPrice" placeholder="금액" inputmode="numeric" autocomplete="off">
+        <button>추가</button>
+      </form>
+      <ul id="goalList"></ul>
+    </div>
+  </div>
+
+  <div class="sheet" id="settings" hidden>
+    <div class="sh">캐릭터</div>
+    <div class="chars" id="charGrid"></div>
+    <div class="charrow">
+      <span class="cap" id="charHint">내 그림도 쓸 수 있어요 (PNG 추천)</span>
+      <span class="upbtns">
+        <label class="upload ghost" id="charAdd2" hidden>움직임 컷 추가<input id="charFile2" type="file" accept="image/png,image/gif,image/webp,image/jpeg" hidden></label>
+        <label class="upload">그림 올리기<input id="charFile" type="file" accept="image/png,image/gif,image/webp,image/jpeg" multiple hidden></label>
+      </span>
+    </div>
+    <div class="cap" id="charMsg"></div>
+    <div class="sh">근무 설정</div>
+    <label>월급 (원)<input id="sSalary" type="text" inputmode="numeric" autocomplete="off"></label>
+    <div class="row"><label>출근<input id="sStart" type="text" inputmode="numeric" maxlength="5"></label><label>퇴근<input id="sEnd" type="text" inputmode="numeric" maxlength="5"></label></div>
+    <div class="row"><label>점심 시작<input id="sLunchS" type="text" inputmode="numeric" maxlength="5"></label><label>점심 끝<input id="sLunchE" type="text" inputmode="numeric" maxlength="5"></label></div>
+    <div class="days" id="sDays"></div>
+    <div class="row"><label>월급날 (매월)<input id="sPayday" type="number" min="1" max="31"></label><label>올해 연차 (일)<input id="sLeave" type="number" min="0" step="0.5"></label></div>
+    <div class="opt"><span class="cap">일정 알림</span><span class="pills" id="sAlert"></span></div>
+    <div class="opt"><span class="cap">야근 수당</span><span class="pills" id="sOt"></span></div>
+    <div class="opt" id="autoRow"><span class="cap">컴퓨터 켜면 자동 실행</span><span class="pills" id="sAuto"></span></div>
+    <div class="preview" id="calcPreview"></div>
+    <div class="btns"><button id="sCancel" class="ghost">취소</button><button id="sSave">저장</button></div>
+  </div>
+
+  <div class="sheet" id="colors" hidden>
+    <div class="sh">글꼴</div>
+    <div class="fontrow">
+      <select id="fontSel"></select>
+      <label class="upload">TTF 올리기<input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden></label>
+    </div>
+    <div class="fontprev" id="fontPrev">퇴근까지 3시간 00분 · ₩89,286</div>
+    <div class="cap" id="fontMsg"></div>
+    <div class="toggle"><span class="sh">다크 모드</span><button id="darkSwitch" class="sw2"><i></i></button></div>
+    <div class="sh">테마</div>
+    <div class="presets" id="cPresets"></div>
+    <div class="sh">직접 바꾸기</div>
+    <div class="targets" id="cTargets"></div>
+    <div class="chart" id="cChart"></div>
+    <div class="custom"><label>직접 고르기 <input type="color" id="cPick"></label><span id="cHex"></span></div>
+    <div class="btns"><button id="cReset" class="ghost">테마 기본값</button><button id="cDone">완료</button></div>
+  </div>
+</div>
+<div class="sheet" id="help" hidden>
+    <div class="sh">사용법</div>
+    <div class="guide">
+      <h4>퇴근 카드</h4>
+      <p>퇴근까지 남은 시간과 오늘 번 돈이 1초마다 바뀌어요. 캐릭터는 하루가 지날수록 출근 쪽에서 퇴근 쪽으로 걸어가요.</p>
+      <p><b>출근 09:00 / 18:00 퇴근</b> 숫자를 누르면 바로 바꿀 수 있어요. <i>930</i>, <i>18</i>처럼 숫자만 써도 돼요.</p>
+
+      <h4>처음 설정</h4>
+      <p><b>설정</b>에서 월급, 점심시간, 근무 요일, 월급날, 올해 연차를 넣어주세요.</p>
+      <p>시급 = 월급 ÷ (이번 달 근무일 × 하루 근무시간). 달마다 근무일이 달라서 시급도 조금씩 달라져요.</p>
+
+      <h4>캐릭터</h4>
+      <p><b>설정 → 캐릭터</b>에서 걸어가는 캐릭터를 골라요. <b>그림 올리기</b>로 내 그림(PNG)도 쓸 수 있어요. 올린 뒤 <b>움직임 컷 추가</b>로 2번째 그림을 넣으면 번갈아 움직여요.</p>
+
+      <h4>캘린더 · 일정 알림</h4>
+      <p>날짜를 누르고 일정을 적어요. <i>10:00 회의</i>, <i>3시 미팅</i>처럼 줄 앞에 시간을 쓰면 설정한 시간 전에 말풍선으로 알려드려요.</p>
+
+      <h4>연차 · 반차</h4>
+      <p>캘린더에서 날짜를 고르고 <b>연차 / 오전 반차 / 오후 반차</b>를 눌러요. 그날 출퇴근 시간이 자동으로 바뀌고, 위에 남은 연차가 보여요.</p>
+
+      <h4>야근</h4>
+      <p>퇴근 시간이 지나면 카드에 <b>야근 시작</b> 버튼이 생겨요. 퇴근 시간부터 야근 수당이 쌓이고, 배율(1·1.5·2배)은 설정에서 바꿔요.</p>
+
+      <h4>목표</h4>
+      <p>갖고 싶은 것과 금액을 적으면 적은 날부터 번 돈이 쌓여서, 앞으로 며칠 더 일하면 살 수 있는지 계산해 드려요.</p>
+
+      <h4>메모 · 할 일</h4>
+      <p>메모는 자동 저장돼요. 할 일은 Enter로 추가하고, 네모를 눌러 완료해요.</p>
+
+      <h4>꾸미기</h4>
+      <p>글꼴(기본 글꼴 또는 <b>TTF 올리기</b>), 다크 모드, 테마 5종, 포인트·카드·배경·글자 색을 바꿀 수 있어요.</p>
+
+      <h4>창</h4>
+      <p><b>홈</b>: 열려 있는 설정·꾸미기를 닫고 오늘 날짜의 메인 화면으로 돌아가요.</p>
+      <p><b>고정</b>: 항상 다른 창 위에 표시 · <b>접기</b>: 카드만 남기기 · 맨 위 빈 곳을 잡고 끌면 위아래로 옮겨지고, 놓으면 가까운 화면 끝에 붙어요.</p>
+      <p><b>✕</b>: 화면 끝에 작은 탭으로 넣어요. 탭을 누르면 다시 꺼내져요. 오른쪽 아래 작업 표시줄의 아이콘을 눌러도 돼요. 완전히 끄려면 그 아이콘을 오른쪽 클릭 → 완전히 끄기.</p>
+      <p><b>자동 실행</b>: 설정에서 켜 두면 컴퓨터를 켤 때마다 저절로 떠요.</p>
+      <p class="cap">입력한 내용은 이 컴퓨터에만 저장돼요.</p>
+    </div>
+    <div class="btns"><button id="hDone">닫기</button></div>
+  </div>
+<script src="web.js"></script>
+<script src="wage.js"></script>
+<script src="characters/characters.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
